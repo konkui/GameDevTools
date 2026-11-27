@@ -3,19 +3,22 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "workspaces": ["apps/*", "tools/*", "packages/*"],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.2",
-    "zustand": "^4.5.5"
+    "dev": "npm run dev --workspace=@gdk/workbench",
+    "build": "npm run check:boundaries && tsc --project tsconfig.json && npm run build --workspace=@gdk/workbench",
+    "build:tools": "npm run build --workspace=./tools",
+    "preview": "npm run preview --workspace=@gdk/workbench",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:portability": "node scripts/check-portability.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@types/react": "^18.3.5",
+    "fake-indexeddb": "^6.0.0",
+    "vitest": "^2.1.9",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.2",
     "typescript": "~5.6.2",

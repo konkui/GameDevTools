@@ -1,0 +1,9 @@
+{
+  "name": "@gdk/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": { ".": "./src/index.ts", "./styles.css": "./src/styles.css", "./app.css": "./src/app.css" },
+  "dependencies": { "@gdk/tool-contracts": "0.1.0" },
+  "peerDependencies": { "react": "^18.3.1" }
+}

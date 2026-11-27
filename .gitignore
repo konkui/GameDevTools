@@ -4,3 +4,8 @@ dist-ssr
 *.local
 .playwright-cli
 .DS_Store
+.portability/
+.test-artifacts/
+.test-artifacts-*.log
+playwright-report/
+test-results/

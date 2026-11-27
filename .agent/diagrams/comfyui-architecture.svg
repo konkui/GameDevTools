@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4 0 8" fill="none" stroke="#a5b4fc" stroke-width="1.5"/></marker>
+    <marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4 0 8" fill="none" stroke="#8a95ac" stroke-width="1.5"/></marker>
+    <style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif;font-size:19px;fill:#e4e9f6}.title{font-size:29px;font-weight:700}.heading{font-size:23px;font-weight:700}.sub{font-size:16px;fill:#a5aec1}.tiny{font-size:15px;fill:#a5aec1}.line{fill:none;stroke:#a5b4fc;stroke-width:2;marker-end:url(#arrow)}.future{fill:none;stroke:#8a95ac;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#gray)}</style>
+  </defs>
+  <rect width="1600" height="1010" rx="20" fill="#14161d"/>
+  <text x="38" y="53" class="title">系统架构 · 工具独立，ComfyUI 只负责生成执行</text>
+  <text x="38" y="85" class="sub">实线：首版设计　　虚线：后续扩展　　工作台不是运行必需条件；此图是拟建设计，不表示已接入。</text>
+  <rect x="39" y="127" width="355" height="96" rx="12" fill="#272a3c" stroke="#61699d"/>
+  <text x="67" y="163" class="heading">工作台入口</text><text x="67" y="196" class="sub">仅注入返回 / 活动记录 / 离开前保存</text>
+  <rect x="430" y="127" width="354" height="96" rx="12" fill="#272a3c" stroke="#61699d"/>
+  <text x="458" y="163" class="heading">独立应用入口</text><text x="458" y="196" class="sub">不需要工作台 Router 或全局 store</text>
+  <path d="M216 224v55" class="line"/><path d="M607 224v55" class="line"/>
+  <rect x="39" y="280" width="962" height="454" rx="15" fill="#1c1f2a" stroke="#818cf8" stroke-width="2"/>
+  <text x="64" y="322" class="heading">tools/asset-generator · 自治工具包</text>
+  <text x="65" y="352" class="sub">同一份页面与业务　/　私有数据、工作流、任务和 ComfyUI 客户端</text>
+  <rect x="65" y="377" width="263" height="106" rx="10" fill="#2b2e42"/>
+  <text x="85" y="412">模板与参数</text><text x="85" y="443" class="sub">版本化 API 工作流</text><text x="85" y="467" class="sub">节点依赖校验 / 显式参数映射</text>
+  <rect x="360" y="377" width="275" height="106" rx="10" fill="#2b2e42"/>
+  <text x="381" y="412">任务调度与状态核对</text><text x="381" y="443" class="sub">子任务种子 / 提交意图落盘</text><text x="381" y="467" class="sub">断线恢复 / 未知状态不重发</text>
+  <rect x="665" y="377" width="308" height="106" rx="10" fill="#303550"/>
+  <text x="686" y="412">ComfyUI 适配器</text><text x="686" y="443" class="sub">HTTP + WebSocket</text><text x="686" y="467" class="sub">能力 / 版本检查，非固定节点 ID</text>
+  <path d="M328 429h31" class="line"/><path d="M635 429h28" class="line"/>
+  <rect x="65" y="526" width="570" height="87" rx="10" fill="#252b38"/>
+  <text x="86" y="561">候选与私有素材库</text><text x="86" y="592" class="sub">图片 Blob + 缩略图 + 配方 / 工作流快照；不依赖服务端临时 URL</text>
+  <rect x="665" y="526" width="308" height="87" rx="10" fill="#252b38"/>
+  <text x="686" y="561">结果收取与校验</text><text x="686" y="592" class="sub">成功执行 ≠ 结果已保存到本地</text>
+  <path d="M819 483v40" class="line"/><path d="M665 570h-28" class="line"/>
+  <rect x="65" y="650" width="908" height="58" rx="9" fill="#181b25" stroke="#394056"/>
+  <text x="86" y="685">工具私有 IndexedDB：gdk:asset-generator</text><text x="587" y="685" class="sub">配置 / 草稿 / 批次 / 任务 / 图片 / 配方</text>
+  <path d="M352 613v35" class="line"/>
+  <rect x="1165" y="280" width="396" height="332" rx="15" fill="#1d2b2c" stroke="#57978e" stroke-width="2"/>
+  <text x="1191" y="323" class="heading">外部 ComfyUI 服务</text><text x="1191" y="353" class="sub">用户自行部署 / 启动</text>
+  <rect x="1190" y="378" width="345" height="56" rx="8" fill="#293d3c"/><text x="1210" y="413">模板依赖的模型与节点</text>
+  <rect x="1190" y="448" width="345" height="56" rx="8" fill="#293d3c"/><text x="1210" y="483">执行队列 · GPU 推理</text>
+  <rect x="1190" y="518" width="345" height="56" rx="8" fill="#293d3c"/><text x="1210" y="553">历史与输出文件</text>
+  <path d="M974 410h189" class="line"/><text x="1009" y="397" class="tiny">提交 / 上传</text>
+  <path d="M1165 550h-188" class="line"/><text x="1008" y="537" class="tiny">进度 / 收取</text>
+  <rect x="1165" y="650" width="396" height="84" rx="10" fill="#212631" stroke="#788096" stroke-dasharray="7 5"/>
+  <text x="1188" y="683">后续：工具专属服务网关</text><text x="1188" y="710" class="sub">远程鉴权 / HTTPS / 团队任务归属</text>
+  <path d="M1365 650v-35" class="future"/>
+  <rect x="39" y="793" width="484" height="133" rx="12" fill="#232636" stroke="#414a69"/>
+  <text x="65" y="834" class="heading">可复用基础包</text><text x="65" y="866" class="sub">@gdk/ui / browser-kit / tool-contracts</text><text x="65" y="896" class="sub">代码依赖，不共享工具业务单例</text>
+  <path d="M281 793v-56" class="line"/>
+  <rect x="555" y="793" width="446" height="133" rx="12" fill="#232636" stroke="#414a69"/>
+  <text x="580" y="834" class="heading">文件导出 / 导入</text><text x="580" y="866" class="sub">PNG + 配方；项目包携带参考图与快照</text><text x="580" y="896" class="sub">独立使用和跨部署迁移的保底通道</text>
+  <path d="M778 735v56" class="line"/>
+  <rect x="1165" y="793" width="396" height="133" rx="12" fill="#242733" stroke="#788096"/>
+  <text x="1190" y="834" class="heading">其他游戏开发工具</text><text x="1190" y="866" class="sub">帧动画 / 去背景 / 切割等</text><text x="1190" y="896" class="sub">各自读文件，不读生成工具 store</text>
+  <path d="M1002 845h160" class="line"/>
+  <path d="M1002 900h160" class="future"/><text x="1016" y="887" class="tiny">未来产物中转</text>
+  <text x="40" y="978" class="sub">首版优先个人本地部署。远程访问需正确处理 CORS、WebSocket 与 HTTPS；不把 ComfyUI 裸露到公网。</text>
+</svg>

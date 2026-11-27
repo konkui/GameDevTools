@@ -1,0 +1,13 @@
+{
+  "name": "@gdk/browser-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    "./db": "./src/db.ts",
+    "./download": "./src/download.ts",
+    "./image/load": "./src/image/load.ts",
+    "./image/slice": "./src/image/slice.ts",
+    "./image/chromaKey": "./src/image/chromaKey.ts"
+  }
+}

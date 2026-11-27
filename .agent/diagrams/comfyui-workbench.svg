@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010">
+  <defs>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+    <radialGradient id="art"><stop stop-color="#394357"/><stop offset="1" stop-color="#23262f"/></radialGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#ecfeff" stop-opacity=".9"/><stop offset=".45" stop-color="#8ed4ec" stop-opacity=".28"/><stop offset="1" stop-color="#87afc8" stop-opacity=".55"/></linearGradient>
+    <symbol id="potion" viewBox="0 0 180 190">
+      <ellipse cx="90" cy="168" rx="48" ry="10" fill="#0b0d17" opacity=".45"/>
+      <path d="M73 35h34v40c24 14 36 29 36 49 0 29-21 42-53 42s-53-13-53-42c0-20 12-35 36-49z" fill="url(#glass)" stroke="#b8e2e9" stroke-width="3"/>
+      <path d="M43 120q46-17 94 0c3 27-15 39-47 39s-50-12-47-39" fill="currentColor" opacity=".87"/>
+      <ellipse cx="90" cy="120" rx="47" ry="8" fill="currentColor"/>
+      <path d="M75 64h30M67 36h46" stroke="#def5fd" stroke-width="6" stroke-linecap="round"/>
+      <path d="M73 13h34l-3 21H76z" fill="#b68d69" stroke="#dfbd98" stroke-width="2"/>
+      <path d="M58 101q-14 15-8 31" fill="none" stroke="#f4ffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <path d="M71 74q20 12 39 0" fill="none" stroke="#b69656" stroke-width="4"/>
+      <path d="M90 78l11 17-11 16-11-16z" fill="#f5d791" stroke="#a27f43" stroke-width="2"/>
+      <circle cx="107" cy="136" r="4" fill="#e3fff8" opacity=".6"/>
+    </symbol>
+    <style>
+      text {font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#e5e7ef;font-size:18px}
+      .small{font-size:15px;fill:#9ba3b7}.label{font-size:17px;fill:#b6bdd0}.title{font-size:24px;font-weight:700}.muted{fill:#9ba3b7}.line{stroke:#343843;stroke-width:1}.card{fill:#242730;stroke:#373c49;stroke-width:1}.input{fill:#181a21;stroke:#414653;stroke-width:1}.tag{font-size:14px;fill:#c7d2fe}.strong{font-weight:700}
+    </style>
+  </defs>
+  <rect width="1600" height="1010" rx="20" fill="#101116"/>
+  <text x="32" y="40" class="title">AI 游戏素材生成 · 工作区示意</text>
+  <text x="32" y="68" class="small">模板驱动 / 本地 ComfyUI / 独立工具　　概念设计，不是已实现页面；瓶子为绘制占位图，不代表模型效果。</text>
+  <rect x="24" y="91" width="1552" height="884" rx="12" fill="#16171b" stroke="#383b47"/>
+  <path d="M24 154h1552" class="line"/>
+  <text x="47" y="131" class="muted">‹</text><text x="77" y="131" class="strong">AI 素材生成</text>
+  <rect x="237" y="107" width="162" height="31" rx="6" fill="#2b2d40"/><text x="256" y="129" class="tag">项目：森林道具集</text>
+  <circle cx="1110" cy="122" r="5" fill="#55d6a7"/><text x="1125" y="129" class="small">ComfyUI 已连接</text>
+  <text x="1320" y="129" class="label">历史</text><text x="1385" y="129" class="label">素材库</text><text x="1490" y="129" class="label">设置</text>
+  <rect x="25" y="155" width="306" height="647" fill="#1d1f26"/>
+  <path d="M331 155v647M1241 155v647M25 802h1550" class="line"/>
+  <text x="46" y="190" class="strong">生成设置</text>
+  <text x="46" y="224" class="small">用途模板</text>
+  <rect x="45" y="237" width="266" height="44" rx="6" class="input"/><text x="59" y="265">道具图标 · 标准文生图</text>
+  <text x="46" y="317" class="small">素材描述</text>
+  <rect x="45" y="329" width="266" height="109" rx="6" class="input"/>
+  <text x="59" y="355" class="label"><tspan x="59">一瓶森林主题的恢复药剂，</tspan><tspan x="59" dy="28">玻璃瓶、软木塞、金色吊饰，</tspan><tspan x="59" dy="28">单个主体，完整轮廓。</tspan></text>
+  <text x="46" y="474" class="small">风格预设</text>
+  <rect x="45" y="487" width="266" height="42" rx="6" class="input"/><text x="59" y="514" class="label">手绘 · 柔和光照 · 统一视角</text>
+  <text x="46" y="562" class="small">输出尺寸</text><text x="190" y="562" class="small">候选数量</text>
+  <rect x="45" y="573" width="130" height="40" rx="6" class="input"/><text x="58" y="599" class="label">1024 × 1024</text>
+  <rect x="189" y="573" width="122" height="40" rx="6" class="input"/><text x="205" y="599" class="label">4 张</text>
+  <text x="46" y="649" class="small">背景：纯色；不承诺直接透明</text>
+  <text x="46" y="687" class="label">› 高级参数 / 种子 / 模型</text>
+  <rect x="45" y="719" width="266" height="48" rx="8" fill="url(#accent)"/><text x="125" y="750" class="strong">生成候选</text>
+  <text x="355" y="191" class="strong">本轮候选</text><text x="493" y="191" class="small">4 张 · 独立种子 · 已收取到浏览器</text>
+  <rect x="1075" y="170" width="140" height="34" rx="6" class="card"/><text x="1097" y="193" class="small">收藏选中结果</text>
+  <rect x="355" y="222" width="422" height="252" rx="10" fill="url(#art)" stroke="#818cf8" stroke-width="2"/>
+  <use href="#potion" x="472" y="241" width="184" height="191" color="#8bbf86"/>
+  <rect x="369" y="235" width="72" height="26" rx="5" fill="#6366f1"/><text x="382" y="254" class="tag">已选中</text>
+  <text x="372" y="453" class="small">候选 01</text><text x="600" y="453" class="small">Seed 1842301</text>
+  <rect x="795" y="222" width="422" height="252" rx="10" fill="url(#art)" stroke="#373c49"/>
+  <use href="#potion" x="916" y="247" width="175" height="182" color="#b999e9"/>
+  <text x="812" y="453" class="small">候选 02</text><text x="1040" y="453" class="small">Seed 1842302</text>
+  <rect x="355" y="491" width="422" height="252" rx="10" fill="url(#art)" stroke="#373c49"/>
+  <use href="#potion" x="472" y="510" width="184" height="191" color="#68bed3"/>
+  <text x="372" y="722" class="small">候选 03</text><text x="600" y="722" class="small">Seed 1842303</text>
+  <rect x="795" y="491" width="422" height="252" rx="10" fill="url(#art)" stroke="#373c49"/>
+  <use href="#potion" x="916" y="516" width="175" height="182" color="#e5b866"/>
+  <text x="812" y="722" class="small">候选 04</text><text x="1040" y="722" class="small">Seed 1842304</text>
+  <text x="355" y="778" class="small">选择结果 → 查看细节 / 收藏 / 复用参数 / 下载　　参考图变体在后续里程碑接入</text>
+  <text x="1264" y="191" class="strong">选中素材</text>
+  <rect x="1263" y="215" width="290" height="182" rx="8" fill="url(#art)"/>
+  <use href="#potion" x="1328" y="220" width="155" height="167" color="#8bbf86"/>
+  <text x="1264" y="431">森林恢复药剂 · 01</text>
+  <text x="1264" y="467" class="small">1024 × 1024 · PNG</text>
+  <text x="1264" y="497" class="small">模板：item-icon / v1</text>
+  <text x="1264" y="527" class="small">参数 / 工作流快照可追溯</text>
+  <path d="M1264 547h288" class="line"/>
+  <rect x="1264" y="567" width="288" height="40" rx="6" fill="#6366f1"/><text x="1364" y="594">下载原图</text>
+  <rect x="1264" y="621" width="288" height="40" rx="6" class="card"/><text x="1352" y="648">复用生成参数</text>
+  <rect x="1264" y="675" width="288" height="40" rx="6" class="card"/><text x="1343" y="702">导出图片与配方</text>
+  <text x="1264" y="750" class="small">第一版通过文件接入其他工具</text>
+  <text x="1264" y="776" class="small">不直接读取帧动画 store</text>
+  <text x="47" y="840" class="strong">任务队列</text><text x="189" y="840" class="small">页面离开后：已提交任务继续在 ComfyUI 执行；返回后重新核对</text>
+  <rect x="44" y="859" width="1510" height="43" rx="6" fill="#242730"/>
+  <circle cx="64" cy="880" r="4" fill="#818cf8"/><text x="79" y="887" class="label">下一轮候选 / 01</text>
+  <text x="384" y="887" class="label">生成中 · KSampler 12 / 24 步</text>
+  <rect x="796" y="875" width="236" height="9" rx="4" fill="#414457"/><rect x="796" y="875" width="118" height="9" rx="4" fill="#818cf8"/>
+  <text x="1057" y="887" class="small">当前节点进度，非总进度</text><text x="1432" y="887" class="small">查看详情</text>
+  <text x="61" y="933" class="small">下一轮候选 / 02</text><text x="384" y="933" class="small">已在服务端排队</text><text x="1432" y="933" class="small">取消排队</text>
+</svg>

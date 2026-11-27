@@ -1,0 +1,8 @@
+{
+  "name": "@gdk/tool-contracts",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": { ".": "./src/index.ts", "./react": "./src/react.tsx" },
+  "peerDependencies": { "react": "^18.3.1" }
+}
