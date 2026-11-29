@@ -21,5 +21,10 @@ export default defineConfig({
       url: 'http://127.0.0.1:5182',
       reuseExistingServer: false,
     },
+    {
+      command: 'node node_modules/vite/bin/vite.js tools/asset-generator --host 127.0.0.1 --port 5183 --strictPort',
+      url: 'http://127.0.0.1:5183',
+      reuseExistingServer: false,
+    },
   ],
 });

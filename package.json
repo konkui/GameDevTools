@@ -12,7 +12,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "check:portability": "node scripts/check-portability.mjs"
+    "check:portability": "node scripts/check-portability.mjs",
+    "comfyui:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/comfyui.ps1 start",
+    "comfyui:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/comfyui.ps1 stop",
+    "comfyui:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/comfyui.ps1 status",
+    "comfyui:logs": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/comfyui.ps1 logs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",

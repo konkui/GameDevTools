@@ -4,15 +4,15 @@
 
 游戏开发工具工作台，React 18 + TypeScript + Vite + Zustand，使用 npm workspaces 管理。工作台额外使用 React Router，工具不能依赖工作台的路由环境。
 
-帧动画已有实际业务；地图编辑、去背景和自动切割仍为独立占位工具。ComfyUI 素材生成尚未实现。架构设计见 `.agent/architecture.md`。
+帧动画和 AI 美术生产已有实际业务；地图编辑、去背景和自动切割仍为独立占位工具。真实 ComfyUI 生成尚未接入。架构设计见 `.agent/architecture.md`。
 
 ## AI 美术工具接续入口
 
-继续此功能前先读 `.agent/ai-art-production-handoff.md`，它是最新产品讨论与暂停点的交接依据，优先于早期 `.agent/comfyui-asset-generator-plan.md` 的产品范围和界面草图。
+继续此功能前先读 `.agent/ai-art-production-handoff.md`，它是最新产品共识、已实现范围和下一步的交接依据，优先于早期 `.agent/comfyui-asset-generator-plan.md` 的产品范围和界面草图。
 
 产品目标是**面向游戏开发的图像美术生产工具，适用于 2D 和 3D 游戏**，不是仅面向 2D 游戏的生图面板。主线：规范与需求 → 审样确认基准 → 批量制作 → 审核返工 → 规格整理与交付 → 增量补做。区分交付项、候选、正式版本；生成成功不等于验收通过。
 
-用户已认可功能主线，但首批素材类型、三个工作区的具体交互、无限画布范围和实现选择尚未定稿。当前暂停开发，下一步建议先做低保真流程；仅阅读文档不代表允许直接开始实现。
+用户已确认三工作区与轻量无限画布方向。`tools/asset-generator/` 已实现首版生产流程、私有持久化、完整 `.gdk-art` 项目文件、规范变更复核、ComfyUI 连接与模型配置，以及混元单候选云端生成闭环；真实 TokenHub 调用仍需用户本地配置 `TOKENHUB_API_KEY`，不得把模拟测试冒称真实生图验证。保留 ComfyUI 作为统一工作流层，模型可配置为本地 Checkpoint、云端 API 或具备图像能力的通用模型。
 
 ## 命令
 
@@ -26,11 +26,14 @@
 - `npm run test:e2e`：隔离浏览器中的工作台/独立版回归；测试默认使用本机 Chrome。
 - `npm run check:boundaries`：检查包引用方向与公开入口。
 - `npm run check:portability`：打包迁出及工具移除验证，产物放在忽略目录中。
+- `npm run comfyui:start` / `comfyui:stop` / `comfyui:status`：管理项目内 ComfyUI。
+- `npm run comfyui:logs`：实时查看 ComfyUI 日志，`Ctrl+C` 只停止查看。
 
 ## 目录与依赖方向
 
 - `apps/workbench/`：首页、侧边栏、路由、注册表、最近操作、加载/错误边界及受控导航。
 - `tools/<tool-id>/`：每个工具的完整业务包。包含 `manifest.ts`、`Page.tsx`、独立入口 `standalone.tsx`、独立构建配置、私有状态/持久化/组件。
+- `runtime/ComfyUI/`：项目管理的官方 ComfyUI 源码；Python 环境、模型、输入输出、用户数据和日志不进入 Git。React 工具通过 API 调用，不 import Python 源码。
 - `packages/tool-contracts/`：工具接入、可选宿主能力、版本化图片/帧序列产物契约；`/react` 提供可选宿主上下文。
 - `packages/ui/`：主题、图标、基础组件、无 Router 依赖的 `ToolShell`。`styles.css` 为组件样式，`app.css` 由应用入口显式导入。
 - `packages/browser-kit/`：图像处理、下载/剪贴板、通用 IndexedDB 封装，不包含工具数据库结构。

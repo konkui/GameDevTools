@@ -1,0 +1,19 @@
+{
+  "upstream": "https://github.com/comfyanonymous/ComfyUI.git",
+  "commit": "026ed501e0acf92f3066cfe5075ca3b85629e31e",
+  "version": "0.46.0",
+  "directory": "ComfyUI",
+  "pythonEnvironment": ".venv-runtime",
+  "host": "127.0.0.1",
+  "port": 8188,
+  "disableCustomNodes": true,
+  "whitelistCustomNodes": ["gdk-cloud-models"],
+  "environmentFile": ".env",
+  "cloudModels": {
+    "hunyuanImage": {
+      "nodeType": "GDKHunyuanImage",
+      "model": "hy-image-v3.5-preview",
+      "apiKeyEnvironment": "TOKENHUB_API_KEY"
+    }
+  }
+}

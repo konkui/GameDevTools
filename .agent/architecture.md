@@ -104,8 +104,16 @@ A/B/C/D 的上述架构改造已落地；ComfyUI 工具与跨工具中转 UI 未
 
 使用命令：工作台 `npm run dev`；帧动画独立运行 `npm run dev --workspace=./tools/frame-animator`；只构建该工具 `npm run build --workspace=./tools/frame-animator`。其他工具替换目录名即可。工具迁到其他仓库时，安装其声明的共享包 tarball 或内部 registry 对应版本，而不是继续引用本仓库父目录。
 
-## 11. 后续素材生成工具
+## 11. AI 美术生产工具
 
-计划新增 `tools/asset-generator/`，自持 ComfyUI 连接、工作流模板、任务队列状态、历史与结果存储；通过明确产物或文件协作。工作台不持有模型、ComfyUI 客户端或生成业务状态。公共图片/帧序列类型已定义，实际素材中转尚未实现。
+2026-11-29 已新增 `tools/asset-generator/`，作为服务 2D 和 3D 游戏的图像美术生产工具。业务包含美术规范、交付清单、批次计划、参考与候选、审核返工、正式版本和 ZIP 交付；素材类别可配置，森林仅为显式载入的空需求示例。
 
-2026-11-27 产品讨论更新：这是服务 2D 和 3D 游戏的图像美术生产工具，主线为美术规范、素材任务、审样、批量制作、审核返工与交付。首批素材类型未最终确定，原先“图标/道具优先”只保留为历史建议。继续前先读 [AI 接续文档](ai-art-production-handoff.md)，不要依据本节跳过尚未完成的产品交互设计。
+工具自持私有数据库 `gdk:asset-generator`、业务 schema、修订冲突检查及自动保存，不引用帧动画私有仓储或工作台 store。`.gdk-art` 项目文件以版本化 JSON 和 base64 保存完整项目与图片，导入经校验和确认后替换当前项目；规范变更保留旧审核依据并要求人工复核。工作台与独立版使用同一 `Page`，独立测试服务器为 5183。
+
+保留 ComfyUI 作为统一工作流执行层，模型调用在工作流内部抽象：本地 Checkpoint 使用本地模型节点，云端 API 和通用多模态模型使用对应 API 节点或受控自定义节点。GameDevKit 管理工作流模板、模型配置、参数映射和生成配方，不直接绑定某个模型；ComfyUI 服务部署位置与模型实际计算位置分开。节点必须声明输入、操作和输出类型，密钥不属于完整项目文件，未经确认不进行云端切换。
+
+首个云端适配器为项目自有 `custom_nodes/gdk-cloud-models` 的 `GDKHunyuanImage`，通过 TokenHub 调用 `hy-image-v3.5-preview`。启动脚本只白名单该节点包，并从忽略的 `.env` 读取 `TOKENHUB_API_KEY`。前端实现单次确认、工作流提交、历史检查、输出下载和配方入库；模拟闭环已验证，真实 TokenHub 调用待用户配置密钥。公共素材中转尚未实现。
+
+工具内已加入 ComfyUI 地址校验、连接测试、系统/节点能力探测与模型配置。按用户要求，官方 ComfyUI `0.46.0` 源码纳入项目 `runtime/ComfyUI`，`runtime/comfyui.json` 记录上游提交，`scripts/comfyui.ps1` 与 npm 命令统一管理进程。Python 环境、模型、输入输出和日志均忽略，不进入 Git；React 构建仍不依赖 Python。干净运行环境为 `.venv-runtime`，当前使用兼容驱动的 CUDA 12.6；项目脚本启动后已验证 `127.0.0.1:8188` 和 RTX 4070 SUPER。真实 TokenHub 调用仍需用户配置密钥。
+
+首版验收：工作台构建、5 个工具独立构建、30 项 JS 单测、2 项 Python 节点测试、12 项 Chrome 回归及 5 个工具迁出/移除副本构建通过。上述验证不覆盖真实模型生成质量。继续前先读 [AI 接续文档](ai-art-production-handoff.md)。

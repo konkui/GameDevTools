@@ -9,3 +9,13 @@ dist-ssr
 .test-artifacts-*.log
 playwright-report/
 test-results/
+runtime/ComfyUI/.venv*/
+runtime/ComfyUI/models/
+runtime/ComfyUI/input/
+runtime/ComfyUI/output/
+runtime/ComfyUI/temp/
+runtime/ComfyUI/user/
+runtime/ComfyUI/*.log
+runtime/ComfyUI/*.pid
+runtime/ComfyUI/.env
+runtime/ComfyUI/.env.local
