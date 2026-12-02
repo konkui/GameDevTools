@@ -1,0 +1,10 @@
+{
+  "models": {
+    "hy4-flash": {
+      "protocol": "chat",
+      "endpoint": "https://tokenlink.woa.com/openapi/v1/chat/completions",
+      "model": "hy4-flash",
+      "apiKeyEnv": "TOKENLINK_API_KEY"
+    }
+  }
+}

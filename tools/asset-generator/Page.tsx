@@ -8,7 +8,7 @@ import { Studio } from './components/Studio';
 import { Delivery } from './components/Delivery';
 import { AddItemDialog, BatchDialog, ReworkDialog, SpecDialog, type NewItemInput } from './components/Dialogs';
 import { ComfyUISettingsDialog } from './components/ComfyUISettingsDialog';
-import { generateHunyuanImage } from './comfyui';
+import { runCloudModel } from './comfyui';
 import { addImportedVersion, approveVersion, buildDeliveryManifest, createForestExample, createProductionBatch, getCategory, getDeliveryEntries, getDeliveryReadiness, outputPath, requestRework, sanitizeFilePart } from './logic';
 import { decodeProjectFile, encodeProjectFile } from './projectFile';
 import { createArtRepository } from './repository';
@@ -50,6 +50,7 @@ export default function AssetGeneratorPage({ host }: ToolProps = {}) {
   const repository = useMemo(() => createArtRepository(), []);
   const [project, setProject] = useState<ArtProject>();
   const projectRef = useRef<ArtProject>();
+  const projectSession = useRef(0); // Imports may replace the project with an older copy of the same ID.
   const revisionRef = useRef(0);
   const changeRef = useRef(0);
   const savedChangeRef = useRef(0);
@@ -122,7 +123,7 @@ export default function AssetGeneratorPage({ host }: ToolProps = {}) {
       setSaveStatus('error');
       setSaveError(error instanceof Error ? error.message : '项目恢复失败。');
     });
-    return () => { active = false; repository.close(); };
+    return () => { active = false; projectSession.current += 1; repository.close(); };
   }, [repository]);
 
   useEffect(() => {
@@ -173,19 +174,24 @@ export default function AssetGeneratorPage({ host }: ToolProps = {}) {
     const item = project.items.find((candidate) => candidate.id === selectedItemId);
     const profile = project.modelProfiles?.find((candidate) => candidate.id === modelProfileId);
     if (!item || !profile) throw new Error('交付项或模型配置不存在。');
-    if (profile.nodeType !== 'GDKHunyuanImage') throw new Error('当前仅支持通过 GDKHunyuanImage 节点生成。');
     const category = getCategory(project, item);
     if (!category) throw new Error('交付项分类不存在。');
     let baseUrl = 'http://127.0.0.1:8188';
     try { baseUrl = localStorage.getItem('gdk:asset-generator:comfyui-url') ?? baseUrl; } catch { /* Use the local default. */ }
-    const result = await generateHunyuanImage(baseUrl, {
+    const session = projectSession.current;
+    const result = await runCloudModel(baseUrl, {
+      nodeType: profile.nodeType,
+      credentialSlot: profile.credentialSlot,
       prompt: buildGenerationPrompt(project, item),
       model: profile.model,
       width: category.width,
       height: category.height,
       filenamePrefix: `GameDevKit/${sanitizeFilePart(item.code)}`,
     });
+    if (session !== projectSession.current) return;
+    if (result.kind === 'text') return { text: result.text, promptId: result.promptId };
     const image = await readImage(new File([result.content], result.filename, { type: result.content.type }));
+    if (session !== projectSession.current || projectRef.current?.id !== project.id) return;
     commit((current) => addImportedVersion(current, item.id, image, {
       source: 'comfyui',
       recipe: { provider: 'comfyui', modelProfileId: profile.id, model: profile.model, nodeType: profile.nodeType, promptId: result.promptId },
@@ -230,6 +236,7 @@ export default function AssetGeneratorPage({ host }: ToolProps = {}) {
   const confirmImport = () => {
     if (!pendingImport) return;
     const restored = pendingImport;
+    projectSession.current += 1;
     commit(() => restored);
     setSelectedItemId(restored.items[0]?.id);
     setSelectedIds(new Set());

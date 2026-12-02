@@ -9,7 +9,13 @@
   "disableCustomNodes": true,
   "whitelistCustomNodes": ["gdk-cloud-models"],
   "environmentFile": ".env",
+  "modelRegistry": { "default": "gdk-models.json", "privateOverride": "gdk-models.local.json", "nodeType": "GDKConfiguredModel" },
   "cloudModels": {
+    "tokenLinkChat": {
+      "nodeType": "GDKTokenLinkChat",
+      "model": "hy4-flash",
+      "apiKeyEnvironment": "TOKENLINK_API_KEY"
+    },
     "hunyuanImage": {
       "nodeType": "GDKHunyuanImage",
       "model": "hy-image-v3.5-preview",

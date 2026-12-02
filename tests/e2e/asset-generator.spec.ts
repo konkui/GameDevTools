@@ -30,6 +30,11 @@ for (const [mode, url] of [['工作台', 'http://127.0.0.1:5181/#/tools/asset-ge
     const buffer = await png(page);
     await page.getByTestId('candidate-file-input').setInputFiles({ name: 'tree-v1.png', mimeType: 'image/png', buffer });
     await expect(page.locator('.ag-canvas-card')).toHaveCount(1);
+    for (const selector of ['.ag-canvas-card img', '.ag-scene-preview img']) {
+      const preview = page.locator(selector);
+      await expect(preview).toHaveJSProperty('naturalWidth', 512);
+      expect(await preview.evaluate(async (img: HTMLImageElement) => (await fetch(img.currentSrc)).ok)).toBe(true);
+    }
     await expect(page.locator('.ag-pass')).toContainText('符合分类规范');
     await page.getByRole('button', { name: '确认通过', exact: true }).click();
     await expect(page.locator('.ag-canvas-card')).toContainText('正式版本');
@@ -52,6 +57,9 @@ for (const [mode, url] of [['工作台', 'http://127.0.0.1:5181/#/tools/asset-ge
 
     await page.reload();
     await expect(page.locator('.ag-metric').first()).toContainText('1 / 20 项已通过');
+    await page.getByRole('button', { name: '打开美术工作区' }).click();
+    await expect(page.locator('.ag-canvas-card.selected img')).toHaveJSProperty('naturalWidth', 512);
+    await expect(page.locator('.ag-scene-preview img')).toHaveJSProperty('naturalWidth', 512);
     await page.locator('.ag-workspaces button').filter({ hasText: '交付区' }).click();
     await expect(page.locator('.ag-delivery-table .ag-tr:not(.ag-th)')).toHaveCount(1);
     const downloadPromise = page.waitForEvent('download');

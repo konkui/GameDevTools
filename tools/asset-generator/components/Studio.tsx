@@ -13,7 +13,7 @@ interface StudioProps {
   onRework: (versionId: string, region?: RegionAnnotation) => void;
   onToggleBaseline: () => void;
   onImportReference: (file: File, purpose: ReferencePurpose) => Promise<void>;
-  onGenerate: (modelProfileId: string) => Promise<void>;
+  onGenerate: (modelProfileId: string) => Promise<{ text: string; promptId: string } | void>;
 }
 
 const purposeLabels: Record<ReferencePurpose, string> = { style: '风格', shape: '造型', color: '颜色', viewpoint: '视角', material: '材质', negative: '负面参考' };
@@ -34,13 +34,16 @@ export function Studio({ project, itemId, onSelectItem, onImportVersion, onAppro
   const [cloudBusy, setCloudBusy] = useState(false);
   const [modelProfileId, setModelProfileId] = useState('');
   const [error, setError] = useState('');
+  const [cloudResponse, setCloudResponse] = useState<{ itemId: string; profileId: string } & ({ text: string; promptId: string } | { error: string })>();
   const versionInput = useRef<HTMLInputElement>(null);
   const referenceInput = useRef<HTMLInputElement>(null);
   const selectedVersion = item?.versions.find((version) => version.id === selectedVersionId) ?? item?.versions[item.versions.length - 1];
   const official = item ? getOfficialVersion(item) : undefined;
   const category = item ? getCategory(project, item) : undefined;
-  const cloudProfiles = (project.modelProfiles ?? []).filter((profile) => profile.nodeType === 'GDKHunyuanImage');
-  const selectedProfile = cloudProfiles.find((profile) => profile.id === modelProfileId) ?? cloudProfiles[0];
+  const cloudProfiles = (project.modelProfiles ?? []).filter((profile) => (profile.kind === 'cloud-image-api' && profile.nodeType === 'GDKHunyuanImage') || (profile.kind === 'cloud-multimodal-api' && ['GDKConfiguredModel', 'GDKTokenLinkChat'].includes(profile.nodeType)));
+  const selectedProfile = cloudProfiles.find((profile) => profile.id === modelProfileId);
+  const imageOnly = selectedProfile?.nodeType === 'GDKHunyuanImage';
+  const response = cloudResponse && cloudResponse.itemId === item?.id && cloudResponse.profileId === selectedProfile?.id ? cloudResponse : undefined;
 
   useEffect(() => {
     setSelectedVersionId(item?.versions[item.versions.length - 1]?.id);
@@ -62,9 +65,15 @@ export function Studio({ project, itemId, onSelectItem, onImportVersion, onAppro
   };
   const generateCloud = async () => {
     if (!selectedProfile) return;
-    if (!window.confirm(`将通过 ${selectedProfile.name} 生成 1 个候选。提示词会发送到云端并可能产生费用，是否继续？`)) return;
-    setCloudBusy(true); setError('');
-    try { await onGenerate(selectedProfile.id); } catch (reason) { setError(reason instanceof Error ? reason.message : '云端生成失败。'); } finally { setCloudBusy(false); }
+    const binding = selectedProfile.nodeType === 'GDKConfiguredModel' ? `服务端配置：${selectedProfile.model}` : `模型：${selectedProfile.model}，凭据别名：${selectedProfile.credentialSlot ?? 'DEFAULT'}`;
+    if (!window.confirm(`将通过 ${selectedProfile.name}（${binding}）处理「${item.name}」。${imageOnly ? '生成 1 个图像候选。' : '实际返回图片才添加候选；仅返回文本时只展示文本。'}提示词会发送到所选服务，可能产生费用。是否继续？`)) return;
+    setCloudBusy(true); setError(''); setCloudResponse(undefined);
+    const scope = { itemId: item.id, profileId: selectedProfile.id };
+    try {
+      const result = await onGenerate(selectedProfile.id);
+      if (result) setCloudResponse({ ...scope, ...result });
+    } catch (reason) { setCloudResponse({ ...scope, error: reason instanceof Error ? reason.message : '云端生成失败。' }); }
+    finally { setCloudBusy(false); }
   };
   const startPan = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('.ag-canvas-card')) return;
@@ -113,7 +122,7 @@ export function Studio({ project, itemId, onSelectItem, onImportVersion, onAppro
       <div className="ag-canvas-toolbar"><div><b>{item.name}</b><span>{item.code} · {category?.name}</span></div><ReviewChip status={item.reviewStatus} /><span className="ag-spacer" /><Button active={annotate} icon="wand" onClick={() => setAnnotate((current) => !current)} disabled={!selectedVersion}>{annotate ? '在图片上拖出批注区域' : '区域批注'}</Button><Button icon="plus" onClick={() => { setOffset({ x: 15, y: 15 }); setScale(0.85); }}>整理视图</Button></div>
       <div className={`ag-canvas ${panning ? 'panning' : ''}`} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={() => setPanning(undefined)} onPointerCancel={() => setPanning(undefined)} onWheel={zoom}>
         <div className="ag-canvas-board" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
-          {item.versions.length === 0 ? <div className="ag-canvas-empty"><Icon name="eye" size={28} /><h2>为 {item.name} 添加候选图</h2><p>生成服务未配置。手动导入图片也会经过相同的规格检查、人工审核和正式版本流程。</p><Button variant="primary" icon="upload" disabled={busy} onClick={() => versionInput.current?.click()}>导入第一张候选图</Button></div> : <div className="ag-candidate-grid">{item.versions.map((version) => {
+          {item.versions.length === 0 ? <div className="ag-canvas-empty"><Icon name="eye" size={28} /><h2>为 {item.name} 添加候选图</h2><p>可在下方选择模型，也可手动导入图片。候选图均需经过规格检查与人工审核。</p><Button variant="primary" icon="upload" disabled={busy} onClick={() => versionInput.current?.click()}>导入第一张候选图</Button></div> : <div className="ag-candidate-grid">{item.versions.map((version) => {
             const selected = selectedVersion?.id === version.id;
             const isOfficial = official?.id === version.id;
             return <article key={version.id} className={`ag-canvas-card ${selected ? 'selected' : ''}`} onClick={() => setSelectedVersionId(version.id)}>
@@ -132,7 +141,14 @@ export function Studio({ project, itemId, onSelectItem, onImportVersion, onAppro
       </div>
       {isApprovalSpecStale(project, item) && <div className="ag-warning">当前正式版本依据规范 v{item.approvedSpecVersion ?? '未知'} 通过，项目已切换到 v{project.spec.version}。请重新检查并再次“确认通过”，否则不会进入交付包。</div>}
       {error && <div className="ag-error" role="alert">{error}</div>}
-      <div className="ag-review-bar"><input ref={versionInput} data-testid="candidate-file-input" hidden type="file" accept="image/*" onChange={(e) => { void importVersion(e.target.files?.[0]); e.target.value = ''; }} /><Button icon="upload" disabled={busy || cloudBusy} onClick={() => versionInput.current?.click()}>{busy ? '正在导入…' : '导入候选图'}</Button><Button icon="wand" disabled={!selectedProfile || cloudBusy || busy} title={selectedProfile ? '生成 1 个云端候选' : '请先在生成服务中添加 GDKHunyuanImage 模型'} onClick={() => void generateCloud()}>{cloudBusy ? '正在生成并下载…' : '云端生成 1 候选'}</Button>{cloudProfiles.length > 0 ? <select aria-label="云端模型配置" value={selectedProfile?.id ?? ''} disabled={cloudBusy} onChange={(event) => setModelProfileId(event.target.value)}>{cloudProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}</select> : <span>请先配置混元模型</span>}<span className="ag-spacer" /><Button disabled={!selectedVersion} onClick={() => selectedVersion && onRework(selectedVersion.id, region)}>退回返工</Button><Button disabled={!selectedVersion || item.reviewStatus !== 'approved'} onClick={onToggleBaseline}>{item.baseline ? '取消制作基准' : '设为制作基准'}</Button><Button variant="primary" icon="check" disabled={!selectedVersion} onClick={() => selectedVersion && onApprove(selectedVersion.id)}>确认通过</Button></div>
+      {response && ('error' in response ? <div className="ag-error" role="alert">{response.error}</div> : <div className="ag-notice" role="status" style={{ maxHeight: '24vh', overflow: 'auto', overflowWrap: 'anywhere' }}><b>文本响应 · {item.name}（未添加候选）</b><p style={{ whiteSpace: 'pre-wrap' }}>{response.text}</p><small>Prompt ID：{response.promptId}</small></div>)}
+      <div className="ag-review-bar">
+        <input ref={versionInput} data-testid="candidate-file-input" hidden type="file" accept="image/*" onChange={(e) => { void importVersion(e.target.files?.[0]); e.target.value = ''; }} />
+        <Button icon="upload" disabled={busy || cloudBusy} onClick={() => versionInput.current?.click()}>{busy ? '正在导入…' : '导入候选图'}</Button>
+        {cloudProfiles.length > 0 ? <select aria-label="生成模型配置" title={selectedProfile?.model} style={{ maxWidth: '17em' }} value={selectedProfile?.id ?? ''} disabled={cloudBusy} onChange={(event) => { setModelProfileId(event.target.value); setCloudResponse(undefined); }}><option value="">请选择模型配置</option>{cloudProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name === profile.model ? profile.model : `${profile.name} · ${profile.model}`}</option>)}</select> : <span>请先在生成服务中添加模型</span>}
+        <Button icon="wand" disabled={!selectedProfile || cloudBusy || busy} title={selectedProfile ? `${selectedProfile.model}：${imageOnly ? '生成 1 个候选' : '图片才加入候选；文本单独显示'}，可能产生费用` : '请先选择模型配置'} onClick={() => void generateCloud()}>{cloudBusy ? '正在等待模型响应…' : imageOnly ? '云端生成 1 候选' : '调用所选模型'}</Button>
+        <span className="ag-spacer" /><Button disabled={!selectedVersion} onClick={() => selectedVersion && onRework(selectedVersion.id, region)}>退回返工</Button><Button disabled={!selectedVersion || item.reviewStatus !== 'approved'} onClick={onToggleBaseline}>{item.baseline ? '取消制作基准' : '设为制作基准'}</Button><Button variant="primary" icon="check" disabled={!selectedVersion} onClick={() => selectedVersion && onApprove(selectedVersion.id)}>确认通过</Button>
+      </div>
     </main>
     <aside className="ag-inspector ag-panel">{selectedVersion ? <>
       <div className="ag-inspector-head"><h2>候选 {selectedVersion.label}</h2>{official?.id === selectedVersion.id && <Chip tone="green">正式</Chip>}</div>

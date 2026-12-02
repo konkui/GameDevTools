@@ -91,6 +91,7 @@ export interface ModelProfile {
   kind: ModelKind;
   model: string;
   nodeType: string;
+  credentialSlot?: string;
 }
 
 export interface ProductionBatch {
@@ -175,6 +176,28 @@ function requireString(value: unknown, label: string): asserts value is string {
   if (typeof value !== 'string') throw new Error(`项目字段 ${label} 无效。`);
 }
 
+const profileFields = new Set(['id', 'name', 'kind', 'model', 'nodeType', 'credentialSlot']);
+const credentialLike = /\b(?:bearer\s+|(?:sk|tk|tl|rk)[-_][\w-]{6,}|AKID[A-Za-z0-9]{12,}|(?:api[_ -]?key|access[_ -]?token|secret[_ -]?key)\s*[:=]|eyJ[\w-]+\.eyJ[\w-]+\.)/i;
+const registeredName = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+
+/** Shared boundary for settings, IndexedDB and .gdk-art imports: store aliases, never credentials. */
+export function assertModelProfile(value: unknown): asserts value is ModelProfile {
+  if (!isRecord(value) || Object.keys(value).some((key) => !profileFields.has(key))) throw new Error('模型配置含未知字段；项目中不能保存密钥。');
+  for (const key of ['id', 'name', 'kind', 'model', 'nodeType']) {
+    const field = value[key];
+    requireString(field, `modelProfile.${key}`);
+    if (!field.trim()) throw new Error('模型名称、模型标识和 ComfyUI 节点类型均需填写。');
+    if (credentialLike.test(field.trim())) throw new Error('模型配置疑似包含密钥。请移除密钥，只填写模型信息和服务端凭据别名。');
+  }
+  if (!['local-checkpoint', 'cloud-image-api', 'cloud-multimodal-api'].includes(value.kind as string)) throw new Error('模型类型无效。');
+  if (value.nodeType === 'GDKConfiguredModel') {
+    if (value.kind !== 'cloud-multimodal-api' || !registeredName.test(value.model as string)) throw new Error('服务端模型配置需要有效注册名：1–64 位，以字母或数字开头，只能包含英文字母、数字、点、下划线和短横线。');
+    if (value.credentialSlot !== undefined) throw new Error('注册模型的凭据由 ComfyUI 服务端配置，项目不能另设凭据别名。');
+  }
+  if ((value.nodeType === 'GDKTokenLinkChat' && value.model !== 'hy4-flash') || (value.nodeType === 'GDKHunyuanImage' && value.model !== 'hy-image-v3.5-preview')) throw new Error('受控云端节点的模型标识不匹配。模型标识不是密钥。');
+  if (value.credentialSlot !== undefined && (typeof value.credentialSlot !== 'string' || !/^[A-Z][A-Z0-9_]{0,23}$/.test(value.credentialSlot))) throw new Error('凭据别名须以大写字母开头，限 1–24 位大写字母、数字或下划线。请勿填写密钥。');
+}
+
 function requireImage(value: unknown, label: string): asserts value is StoredImage {
   if (!isRecord(value)) throw new Error(`项目图片 ${label} 无效。`);
   requireString(value.name, `${label}.name`);
@@ -246,10 +269,9 @@ export function normalizeProject(value: unknown): ArtProject {
   if (value.modelProfiles !== undefined && !Array.isArray(value.modelProfiles)) throw new Error('模型配置集合无效。');
   const profileIds = new Set<string>();
   for (const profile of value.modelProfiles ?? []) {
-    if (!isRecord(profile)) throw new Error('模型配置无效。');
-    for (const key of ['id', 'name', 'kind', 'model', 'nodeType']) requireString(profile[key], `modelProfile.${key}`);
-    if (profileIds.has(profile.id as string) || !['local-checkpoint', 'cloud-image-api', 'cloud-multimodal-api'].includes(profile.kind as string)) throw new Error('模型配置内容无效。');
-    profileIds.add(profile.id as string);
+    assertModelProfile(profile);
+    if (profileIds.has(profile.id)) throw new Error('模型配置 ID 重复。');
+    profileIds.add(profile.id);
   }
   for (const batch of value.batches) {
     if (!isRecord(batch) || !Array.isArray(batch.itemIds) || batch.itemIds.some((id) => typeof id !== 'string' || !itemIds.has(id))) throw new Error('制作批次无效。');
